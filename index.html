@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pratik Mandge — Software Engineer · Applied AI & Fintech</title>
+  <meta name="description" content="Software Engineer specialising in Production ML, LLM systems, and regulated fintech infrastructure. EWS · FinAgent · Autonomous PR Pipeline." />
+  <meta name="author" content="Pratik Mandge" />
+  <link rel="canonical" href="https://pratikmandge.github.io/" />
+
+  <!-- OG / Twitter -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Pratik Mandge — Software Engineer · Applied AI & Fintech" />
+  <meta property="og:description" content="Building production ML and LLM systems in regulated fintech." />
+  <meta property="og:url" content="https://pratikmandge.github.io/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pratik Mandge" />
+  <meta name="twitter:description" content="Software Engineer · Applied AI · Fintech" />
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Pratik Rakesh Mandge",
+    "jobTitle": "Software Engineer",
+    "url": "https://pratikmandge.github.io/",
+    "email": "pratikmandgebussiness@gmail.com",
+    "sameAs": [
+      "https://github.com/pratikmandge",
+      "https://www.linkedin.com/in/pratik-mandge"
+    ]
+  }
+  </script>
+
+  <!-- Primary Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+
+  <!-- Progress Bar -->
+  <div id="progress-bar" class="progress-bar"></div>
+
+  <!-- Loader -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-monogram">PM</div>
+      <p class="loader-text" id="loader-text">Detecting your location…</p>
+      <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div id="cursor-dot" class="cursor-dot"></div>
+  <div id="cursor-ring" class="cursor-ring"></div>
+
+  <!-- Weather Particles Canvas -->
+  <canvas id="weather-canvas" class="weather-canvas" aria-hidden="true"></canvas>
+
+  <!-- Skip nav -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <header id="site-header">
+    <nav class="nav-inner" aria-label="Primary">
+      <a href="#" class="nav-mark" aria-label="Home">PM</a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about"      data-i18n="nav_about">About</a></li>
+        <li><a href="#experience" data-i18n="nav_exp">Experience</a></li>
+        <li><a href="#projects"   data-i18n="nav_projects">Projects</a></li>
+        <li><a href="#skills"     data-i18n="nav_skills">Skills</a></li>
+        <li><a href="#writing"    data-i18n="nav_writing">Writing</a></li>
+        <li><a href="#contact"    data-i18n="nav_contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <!-- Weather + Time Widget -->
+        <div class="weather-widget" id="weather-widget" title="Your local conditions">
+          <span class="w-icon" id="w-icon">◎</span>
+          <span class="w-temp" id="w-temp">--°</span>
+          <span class="w-sep">|</span>
+          <span class="w-city" id="w-city">…</span>
+          <span class="w-sep">|</span>
+          <span class="w-time" id="w-time">--:--</span>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector" id="lang-selector">
+          <button class="lang-trigger" id="lang-trigger" aria-expanded="false" aria-haspopup="listbox">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span class="lang-name" id="lang-name">EN</span>
+            <span class="lang-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="lang-dropdown" id="lang-dropdown" role="listbox">
+            <div class="lang-group">
+              <div class="lang-group-label">🇮🇳 Indian Languages</div>
+              <button class="lang-opt active" data-lang="en"  role="option">🇮🇳 English</button>
+              <button class="lang-opt" data-lang="hi"  role="option">हिंदी</button>
+              <button class="lang-opt" data-lang="mr"  role="option">मराठी</button>
+              <button class="lang-opt" data-lang="pa"  role="option">ਪੰਜਾਬੀ</button>
+              <button class="lang-opt" data-lang="kn"  role="option">ಕನ್ನಡ</button>
+              <button class="lang-opt" data-lang="ta"  role="option">தமிழ்</button>
+              <button class="lang-opt" data-lang="te"  role="option">తెలుగు</button>
+              <button class="lang-opt" data-lang="ml"  role="option">മലയാളം</button>
+              <button class="lang-opt" data-lang="sa"  role="option">संस्कृत</button>
+              <button class="lang-opt" data-lang="ur"  role="option">اردو</button>
+            </div>
+            <div class="lang-group">
+              <div class="lang-group-label">🌍 International</div>
+              <button class="lang-opt" data-lang="ru"  role="option">Русский</button>
+              <button class="lang-opt" data-lang="de"  role="option">Deutsch</button>
+              <button class="lang-opt" data-lang="ga"  role="option">Gaeilge</button>
+              <button class="lang-opt" data-lang="ar"  role="option">العربية</button>
+              <button class="lang-opt" data-lang="it"  role="option">Italiano</button>
+              <button class="lang-opt" data-lang="es"  role="option">Español</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://github.com/pratikmandge" target="_blank" rel="noopener" class="nav-link-sub hidden-mobile" data-i18n="nav_github">GitHub</a>
+        <a href="Pratik_Mandge_Resume.pdf" target="_blank" rel="noopener" class="nav-cta" download data-i18n="nav_resume">Resume ↓</a>
+
+        <!-- Hamburger -->
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ═══════════════════════════════════════════════
+         HERO
+    ═══════════════════════════════════════════════ -->
+    <section class="hero" id="hero">
+      <!-- Three.js Neural Network Canvas -->
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-label reveal">
+            <span class="avail-dot"></span>
+            <span data-i18n="hero_label">Open to senior IC roles · Pune / Nashik / Bangalore / Chennai · Remote, Hybrid &amp; In-Office</span>
+          </div>
+
+          <h1 class="hero-name reveal delay-1">
+            <span class="hero-name-first" id="scramble-first">Pratik</span>
+            <span class="hero-name-last"  id="scramble-last">Mandge</span>
+          </h1>
+
+          <p class="hero-title reveal delay-2" data-i18n="hero_subtitle">
+            Software Engineer · Applied AI &amp; Production ML · Regulated Fintech
+          </p>
+
+          <p class="hero-sub reveal delay-3" data-i18n="hero_sub">
+            Building intelligent systems for fintech and credit infrastructure. Deep in loan management systems, machine learning, risk models, and AI-powered platforms — in production, at scale.
+          </p>
+
+          <div class="hero-actions reveal delay-4">
+            <a href="#projects" class="btn-primary magnetic" data-i18n="hero_btn_work">View work</a>
+            <a href="Pratik_Mandge_Resume.pdf" target="_blank" rel="noopener" class="btn-ghost magnetic" download>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="hero_btn_resume">Download Resume</span>
+            </a>
+            <a href="#contact" class="btn-text" data-i18n="hero_btn_contact">Get in touch →</a>
+          </div>
+
+          <div class="hero-metrics reveal delay-5">
+            <div class="metric">
+              <span class="metric-val" data-target="0.954" data-decimal="3" id="m1">0.954</span>
+              <span class="metric-lbl" data-i18n="metric_auc">EWS AUC</span>
+            </div>
+            <div class="metric-sep"></div>
+            <div class="metric">
+              <span class="metric-val" data-target="60" data-suffix="%" id="m2">60%</span>
+              <span class="metric-lbl" data-i18n="metric_cost">LLM cost cut</span>
+            </div>
+            <div class="metric-sep"></div>
+            <div class="metric">
+              <span class="metric-val" data-target="150" data-suffix="K+" id="m3">150K+</span>
+              <span class="metric-lbl" data-i18n="metric_loans">loans scored</span>
+            </div>
+            <div class="metric-sep"></div>
+            <div class="metric">
+              <span class="metric-val" data-target="3" data-suffix="+" id="m4">3+</span>
+              <span class="metric-lbl" data-i18n="metric_yoe">YoE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-scroll-cue" aria-hidden="true">
+        <span>scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         ABOUT
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="about">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">01</span>
+          <h2 data-i18n="sec_about">About</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <p data-i18n="about_p1">
+              I'm a software engineer focused on production AI in regulated finance.
+              Three years in, I'm building the kind of systems where the software
+              directly decides whether someone gets a loan — which concentrates the
+              mind about correctness, calibration, and what "working in production" actually means.
+            </p>
+            <p data-i18n="about_p2">
+              My background is mechanical engineering, which I traded for code in 2022.
+              That domain overlap turns out useful: manufacturing, lending, and logistics
+              all share the same operational pathology — good data is hard to get, bad
+              decisions have asymmetric costs, and the people who understand the system
+              best usually aren't the ones building the software.
+            </p>
+            <p data-i18n="about_p3">
+              Right now I'm deepening system design and writing publicly about production ML.
+              The goal is a senior IC role at a company where the engineering quality bar is
+              a genuine constraint.
+            </p>
+          </div>
+
+          <div class="about-facts reveal delay-1">
+            <dl class="fact-list">
+              <div class="fact">
+                <dt data-i18n="fact_currently">Currently</dt>
+                <dd>Software Engineer · Fintech</dd>
+              </div>
+              <div class="fact">
+                <dt data-i18n="fact_location">Location</dt>
+                <dd>Bangalore, India</dd>
+              </div>
+              <div class="fact">
+                <dt data-i18n="fact_stack">Stack</dt>
+                <dd>Python · FastAPI · Django · React · XGBoost · AWS Bedrock</dd>
+              </div>
+              <div class="fact">
+                <dt data-i18n="fact_edu">Education</dt>
+                <dd>B.Tech Mechanical Engineering · CGPA 8.55</dd>
+              </div>
+              <div class="fact">
+                <dt data-i18n="fact_languages">Languages</dt>
+                <dd>English · Hindi · Marathi · German (A1)</dd>
+              </div>
+              <div class="fact">
+                <dt data-i18n="fact_open">Open to</dt>
+                <dd>Senior SWE / ML Engineer · ₹35–50L+ · India</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         EXPERIENCE
+    ═══════════════════════════════════════════════ -->
+    <section class="section section-alt" id="experience">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">02</span>
+          <h2 data-i18n="sec_exp">Experience</h2>
+        </div>
+
+        <div class="timeline">
+
+          <article class="timeline-item reveal">
+            <div class="timeline-meta">
+              <span class="timeline-period">Oct 2024 — Present</span>
+              <span class="timeline-badge current" data-i18n="currently_badge">Current</span>
+            </div>
+            <div class="timeline-body">
+              <h3>Software Engineer</h3>
+              <p class="timeline-org">
+                Fintech Platform <span class="tag">YC W17</span>
+              </p>
+              <p class="timeline-desc">
+                Fintech platform processing $2B+ in loans across 1M+ customers.
+                Owning the AI/ML surface: credit-risk modelling, LLM infrastructure,
+                and lending-system core logic across five lender clients.
+              </p>
+              <ul class="timeline-bullets">
+                <li>
+                  <strong>Early Warning Signal (EWS)</strong> — end-to-end XGBoost credit-risk pipeline:
+                  DPD feature engineering, pincode risk encoding, class-weighted training,
+                  daily batch inference. AUC 0.954 · 94.5% accuracy · 150K+ loans. CEO-endorsed company-wide launch.
+                </li>
+                <li>
+                  <strong>FinAgent</strong> — AWS Bedrock LLM framework (Nova Pro + Llama 3) with
+                  SHA-256 prompt caching. AIExplainer for reports, configs, errors and code.
+                  60% cost reduction · 95% UAT accuracy · 2–5s latency. Adopted by three internal teams.
+                </li>
+                <li>
+                  <strong>Report Comparison Engine</strong> — Excel/CSV/ZIP reconciliation with
+                  Standard + Side-by-Side diff modes. Pandas → Polars migration.
+                  95% reduction in manual validation time.
+                </li>
+                <li>
+                  <strong>Core Lending System</strong> — refactored repayment waiver/reversal/closure logic,
+                  extended NACH with multi-MID support, optimised DuckDB/Django ORM report pipelines (hours → minutes).
+                </li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="chip">Python</span><span class="chip">XGBoost</span>
+                <span class="chip">AWS Bedrock</span><span class="chip">Django</span>
+                <span class="chip">Polars</span><span class="chip">DuckDB</span>
+                <span class="chip">Celery</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="timeline-item reveal">
+            <div class="timeline-meta">
+              <span class="timeline-period">Nov 2023 — Sep 2024</span>
+            </div>
+            <div class="timeline-body">
+              <h3>Associate Web Developer</h3>
+              <p class="timeline-org">WebTech Developers Pvt Ltd · Pune</p>
+              <ul class="timeline-bullets">
+                <li>Built Deskshare — full-stack e-commerce (React + Django REST + MySQL) with 6-language i18n, IP-based location detection, secure payments. Deployed on Nginx; reduced downtime 15%.</li>
+                <li>Integrated Azure Speech-to-Text and Language Translation APIs. Built CRUD admin dashboard with RBAC — improved admin efficiency 30%.</li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="chip">React.js</span><span class="chip">Django REST</span>
+                <span class="chip">MySQL</span><span class="chip">Azure</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="timeline-item reveal">
+            <div class="timeline-meta">
+              <span class="timeline-period">May 2023 — Oct 2023</span>
+            </div>
+            <div class="timeline-body">
+              <h3>Technical Trainer</h3>
+              <p class="timeline-org">ABC Trainings · Jalgaon</p>
+              <p class="timeline-desc">
+                Trained 250+ students in React, Node.js, MERN, Python, Java, C++.
+                95% satisfaction rate. Developed hands-on curriculum across stacks.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item reveal">
+            <div class="timeline-meta">
+              <span class="timeline-period">Dec 2022 — Jul 2023</span>
+            </div>
+            <div class="timeline-body">
+              <h3>Software Development Intern</h3>
+              <p class="timeline-org">Virtusa Consulting Services · Remote</p>
+              <p class="timeline-desc">
+                Full-stack social media app (React + Spring Boot + MySQL) with JWT auth and real-time WebSocket chat.
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         PROJECTS
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="projects">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">03</span>
+          <h2 data-i18n="sec_projects">Projects</h2>
+        </div>
+
+        <div class="projects-grid">
+
+          <article class="project-card featured reveal tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">01</span>
+              <div class="project-links"><span class="proj-tag">Production · Fintech</span></div>
+            </div>
+            <h3>Early Warning Signal (EWS)</h3>
+            <p>Production XGBoost credit-risk model predicting loan default before the next EMI.
+              Complete pipeline: DPD trajectory features, pincode risk encoding, class-weighted
+              training, daily batch inference, visualization API. Iterated LR → RF → XGBoost.</p>
+            <div class="project-metrics">
+              <div class="pm"><span class="pm-v">0.954</span><span class="pm-l">AUC</span></div>
+              <div class="pm"><span class="pm-v">94.5%</span><span class="pm-l">Accuracy</span></div>
+              <div class="pm"><span class="pm-v">150K+</span><span class="pm-l">Loans scored</span></div>
+            </div>
+            <div class="project-stack">
+              <span class="chip">Python</span><span class="chip">XGBoost</span>
+              <span class="chip">Scikit-learn</span><span class="chip">DuckDB</span>
+              <span class="chip">Django</span>
+            </div>
+          </article>
+
+          <article class="project-card featured reveal delay-1 tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">02</span>
+              <div class="project-links"><span class="proj-tag">Production · Fintech</span></div>
+            </div>
+            <h3>FinAgent — LLM Integration Framework</h3>
+            <p>AWS Bedrock-based AI framework (Nova Pro, Llama 3) with AIExplainer for financial
+              reports, configs, errors and code. SHA-256 prompt caching for semantic deduplication
+              cuts inference cost by 60%. Adopted by three internal teams.</p>
+            <div class="project-metrics">
+              <div class="pm"><span class="pm-v">60%</span><span class="pm-l">Cost reduction</span></div>
+              <div class="pm"><span class="pm-v">95%</span><span class="pm-l">UAT accuracy</span></div>
+              <div class="pm"><span class="pm-v">2–5s</span><span class="pm-l">Latency</span></div>
+            </div>
+            <div class="project-stack">
+              <span class="chip">Python</span><span class="chip">AWS Bedrock</span>
+              <span class="chip">Django</span><span class="chip">Celery</span>
+              <span class="chip">pgvector</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">03</span>
+              <div class="project-links"><span class="proj-tag">Production · Fintech</span></div>
+            </div>
+            <h3>Report Comparison Engine</h3>
+            <p>Automated Excel/CSV/ZIP reconciliation with Standard and Side-by-Side diff modes.
+              Migrated Pandas → Polars for large-file performance. 95% reduction in manual validation time.</p>
+            <div class="project-stack">
+              <span class="chip">Python</span><span class="chip">Polars</span>
+              <span class="chip">Django</span><span class="chip">Celery</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal delay-1 tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">04</span>
+              <div class="project-links">
+                <a href="https://github.com/pratikmandge" target="_blank" rel="noopener" class="proj-link">GitHub ↗</a>
+              </div>
+            </div>
+            <h3>Kurtiz — Fashion Store</h3>
+            <p>Full-stack clothing e-commerce: catalog, cart, orders, payments, reviews, notifications.</p>
+            <div class="project-stack">
+              <span class="chip">React</span><span class="chip">Django REST</span>
+              <span class="chip">PostgreSQL</span><span class="chip">Docker</span><span class="chip">JWT</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">05</span>
+            </div>
+            <h3>Konnect — Social Media App</h3>
+            <p>Full-stack social platform with real-time WebSocket chat, notifications, posts, and JWT auth.</p>
+            <div class="project-stack">
+              <span class="chip">React.js</span><span class="chip">Spring Boot</span>
+              <span class="chip">MySQL</span><span class="chip">WebSocket</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal delay-1 tilt-card">
+            <div class="card-shine"></div>
+            <div class="project-header">
+              <span class="project-num">06</span>
+            </div>
+            <h3>Autonomous PR Pipeline</h3>
+            <p><em>Writing up.</em> Agentic system (Claude + OpenCode) that opens, reviews, and rolls
+              back its own PRs in production.</p>
+            <div class="project-stack">
+              <span class="chip">Python</span><span class="chip">Claude API</span>
+              <span class="chip">CI/CD</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         SKILLS
+    ═══════════════════════════════════════════════ -->
+    <section class="section section-alt" id="skills">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">04</span>
+          <h2 data-i18n="sec_skills">Skills</h2>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-group reveal">
+            <h4 class="skill-group-title" data-i18n="skill_lang">Languages</h4>
+            <ul class="skill-list">
+              <li><span>Python</span><span class="skill-level" data-level="95"></span></li>
+              <li><span>JavaScript / TypeScript</span><span class="skill-level" data-level="85"></span></li>
+              <li><span>Java</span><span class="skill-level" data-level="75"></span></li>
+              <li><span>SQL</span><span class="skill-level" data-level="88"></span></li>
+              <li><span>C++</span><span class="skill-level" data-level="65"></span></li>
+            </ul>
+          </div>
+
+          <div class="skill-group reveal delay-1">
+            <h4 class="skill-group-title" data-i18n="skill_fw">Frameworks</h4>
+            <ul class="skill-list">
+              <li><span>Django + DRF</span><span class="skill-level" data-level="90"></span></li>
+              <li><span>FastAPI</span><span class="skill-level" data-level="90"></span></li>
+              <li><span>React.js</span><span class="skill-level" data-level="85"></span></li>
+              <li><span>Node.js / Express</span><span class="skill-level" data-level="75"></span></li>
+              <li><span>Spring Boot</span><span class="skill-level" data-level="65"></span></li>
+            </ul>
+          </div>
+
+          <div class="skill-group reveal">
+            <h4 class="skill-group-title" data-i18n="skill_ai">AI / ML</h4>
+            <ul class="skill-list">
+              <li><span>XGBoost / Scikit-learn</span><span class="skill-level" data-level="92"></span></li>
+              <li><span>AWS Bedrock + LLM Eng.</span><span class="skill-level" data-level="90"></span></li>
+              <li><span>RAG / Agents / Evals</span><span class="skill-level" data-level="82"></span></li>
+              <li><span>Polars / Pandas / DuckDB</span><span class="skill-level" data-level="88"></span></li>
+              <li><span>pgvector / LangChain</span><span class="skill-level" data-level="78"></span></li>
+            </ul>
+          </div>
+
+          <div class="skill-group reveal delay-1">
+            <h4 class="skill-group-title" data-i18n="skill_cloud">Data &amp; Cloud</h4>
+            <ul class="skill-list">
+              <li><span>PostgreSQL</span><span class="skill-level" data-level="85"></span></li>
+              <li><span>Redis</span><span class="skill-level" data-level="78"></span></li>
+              <li><span>AWS (S3, Bedrock, EC2)</span><span class="skill-level" data-level="80"></span></li>
+              <li><span>Docker / Nginx</span><span class="skill-level" data-level="80"></span></li>
+              <li><span>Celery / async Python</span><span class="skill-level" data-level="82"></span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="section-sub reveal">
+          <h3 data-i18n="cert_heading">Certifications &amp; Achievements</h3>
+          <div class="certs-grid">
+            <div class="cert-card tilt-card">
+              <div class="card-shine"></div>
+              <div class="cert-icon">⚡</div>
+              <div>
+                <strong>EWS Product Launch</strong>
+                <p>AI-Powered Predictive Risk &amp; Default Prevention — CEO-endorsed. April 2026.</p>
+              </div>
+            </div>
+            <div class="cert-card tilt-card">
+              <div class="card-shine"></div>
+              <div class="cert-icon">☕</div>
+              <div>
+                <strong>Oracle Certified Java Associate</strong>
+                <p>Oracle Corporation · January 2023</p>
+              </div>
+            </div>
+            <div class="cert-card tilt-card">
+              <div class="card-shine"></div>
+              <div class="cert-icon">☁️</div>
+              <div>
+                <strong>AWS Cloud Economics Accreditation</strong>
+                <p>Amazon Web Services · January 2023</p>
+              </div>
+            </div>
+            <div class="cert-card tilt-card">
+              <div class="card-shine"></div>
+              <div class="cert-icon">📊</div>
+              <div>
+                <strong>Python for Data Science</strong>
+                <p>Coursera – IBM · July 2022</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="section-sub reveal">
+          <h3 data-i18n="edu_heading">Education</h3>
+          <div class="edu-list">
+            <div class="edu-item">
+              <div class="edu-degree">B.Tech in Mechanical Engineering</div>
+              <div class="edu-inst">R.C. Patel Institute of Technology, Shirpur</div>
+              <div class="edu-meta">Dec 2020 – Jul 2023 · CGPA 8.55/10</div>
+            </div>
+            <div class="edu-item">
+              <div class="edu-degree">Diploma in Mechanical Engineering</div>
+              <div class="edu-inst">Shri Sai Institute of Technology, Amalner</div>
+              <div class="edu-meta">Jun 2017 – Jun 2020 · 84.62%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         WRITING
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="writing">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">05</span>
+          <h2 data-i18n="sec_writing">Writing</h2>
+        </div>
+
+        <div class="writing-intro reveal">
+          <p data-i18n="writing_intro">Long-form posts on production ML, LLM engineering, and fintech systems. One every 5–6 weeks — depth over frequency.</p>
+        </div>
+
+        <div class="posts-list">
+          <article class="post-row reveal">
+            <div class="post-meta">
+              <span class="post-status wip" data-i18n="post_soon">Coming soon</span>
+            </div>
+            <div class="post-body">
+              <h3>Building an Autonomous PR Pipeline with Claude and OpenCode</h3>
+              <p>How we built an agentic system that opens, reviews, and rolls back its own PRs in production.</p>
+              <div class="post-tags">
+                <span class="chip">Agents</span><span class="chip">LLM</span><span class="chip">CI/CD</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="post-row reveal delay-1">
+            <div class="post-meta">
+              <span class="post-status wip" data-i18n="post_soon">Coming soon</span>
+            </div>
+            <div class="post-body">
+              <h3>How We Cut LLM Costs 60% with SHA-256 Semantic Caching</h3>
+              <p>The cache key is the prompt itself. Here's why that's not naive — and why it worked in production on AWS Bedrock.</p>
+              <div class="post-tags">
+                <span class="chip">LLM</span><span class="chip">Cost</span><span class="chip">AWS</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="post-row reveal">
+            <div class="post-meta">
+              <span class="post-status wip" data-i18n="post_soon">Coming soon</span>
+            </div>
+            <div class="post-body">
+              <h3>Production XGBoost for Credit Risk: What Textbooks Don't Tell You</h3>
+              <p>DPD trajectories, pincode risk encoding, calibration, class imbalance. The real pipeline behind EWS.</p>
+              <div class="post-tags">
+                <span class="chip">ML</span><span class="chip">Fintech</span><span class="chip">XGBoost</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         CONTACT
+    ═══════════════════════════════════════════════ -->
+    <section class="section section-alt" id="contact">
+      <div class="section-inner contact-inner">
+        <div class="section-head reveal">
+          <span class="section-num">06</span>
+          <h2 data-i18n="sec_contact">Contact</h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-text reveal">
+            <p data-i18n="contact_p1">
+              Open to senior IC conversations in AI/ML engineering, fintech infrastructure,
+              or applied LLM systems. India-based preferred, open to remote for the right role.
+            </p>
+            <p data-i18n="contact_p2">
+              The fastest path: email with one sentence about what you're building and one
+              about why you're reaching out. I respond to everything that isn't a mass-send.
+            </p>
+            <div style="margin-top: 2rem;">
+              <a href="Pratik_Mandge_Resume.pdf" target="_blank" rel="noopener" class="btn-primary magnetic" download>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:middle;margin-top:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="btn_dl_resume">Download Resume (PDF)</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-links reveal delay-1">
+            <a href="mailto:pratikmandgebussiness@gmail.com" class="contact-row magnetic">
+              <span class="contact-icon">✉</span>
+              <span class="contact-val">pratikmandgebussiness@gmail.com</span>
+              <span class="contact-arr">→</span>
+            </a>
+            <a href="https://www.linkedin.com/in/pratik-mandge" target="_blank" rel="noopener" class="contact-row magnetic">
+              <span class="contact-icon">in</span>
+              <span class="contact-val">linkedin.com/in/pratik-mandge</span>
+              <span class="contact-arr">↗</span>
+            </a>
+            <a href="https://github.com/pratikmandge" target="_blank" rel="noopener" class="contact-row magnetic">
+              <span class="contact-icon">gh</span>
+              <span class="contact-val">github.com/pratikmandge</span>
+              <span class="contact-arr">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© <span id="year"></span> Pratik Rakesh Mandge</span>
+      <span data-i18n="footer_built">Crafted with precision · Deployed on GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
