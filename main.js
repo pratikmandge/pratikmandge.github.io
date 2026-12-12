@@ -450,16 +450,23 @@ function initHeroName() {
     }
   });
   const panel = name.closest('.hero-panel');
+  const slide = FINE_POINTER && !REDUCED ? 14 : 0;   // px the name may travel each way
+  name.style.paddingInlineStart = slide + 'px';
   const fit = () => {
     const mobile = window.innerWidth <= 560;
     name.style.fontSize = '100px';
-    const avail = panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2;
+    const avail = panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2 - slide * 2;
     const lines = [...name.querySelectorAll('.hn-line')];
     const extent = ls => ls[ls.length - 1].lastElementChild.getBoundingClientRect().right - ls[0].firstElementChild.getBoundingClientRect().left;
     const widest = mobile ? Math.max(...lines.map(l => extent([l]))) : extent(lines);
     name.style.fontSize = Math.min(100 * avail / widest, 400) + 'px';
   };
   fit();
+  if (slide) {
+    let tx = 0, cx = 0, raf = 0;
+    const tick = () => { cx += (tx - cx) * 0.08; name.style.transform = `translate3d(${cx}px,0,0)`; raf = Math.abs(tx - cx) > 0.05 ? requestAnimationFrame(tick) : 0; };
+    panel.addEventListener('pointermove', e => { const r = panel.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * -2 * (slide - 1); if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  }
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
   return { fit };
 }

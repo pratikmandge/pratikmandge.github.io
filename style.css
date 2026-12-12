@@ -387,7 +387,8 @@ main, .site-footer { position: relative; z-index: 1; }
 .contact-links { border-top: 1px solid rgba(255,255,255,.16); align-self: start; }
 .contact-row { display: grid; grid-template-columns: 2rem 1fr auto; gap: 1rem; align-items: center; padding: 1.1rem 0; border-bottom: 1px solid rgba(255,255,255,.16); transition: padding .4s var(--ease), color .3s; }
 .contact-row:hover { padding-inline-start: .6rem; color: color-mix(in srgb, var(--dk-fg) 60%, var(--accent)); }
-.contact-icon { color: var(--dk-mute); font-weight: 600; }
+.contact-icon { display: flex; color: var(--dk-mute); }
+.contact-row:hover .contact-icon { color: inherit; }
 .contact-val { overflow-wrap: anywhere; }
 .contact-arr { transition: transform .4s var(--ease); }
 .contact-row:hover .contact-arr { transform: translate(4px, -4px); }
