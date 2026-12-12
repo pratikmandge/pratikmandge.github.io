@@ -120,6 +120,7 @@ function applyLang(lang) {
   currentLang = lang;
   try { localStorage.setItem('pm_lang', lang); } catch {}
   refreshAccent();
+  initStatement();
 }
 
 function loadLangFont(lang) {
@@ -288,7 +289,7 @@ function animateRain() {
     wCtx.beginPath();
     wCtx.moveTo(p.x, p.y);
     wCtx.lineTo(p.x + 1.5, p.y + p.len);
-    wCtx.strokeStyle = `rgba(140,190,255,${p.op})`;
+    wCtx.strokeStyle = `rgba(${accentRGB},${p.op})`;
     wCtx.lineWidth = 1;
     wCtx.stroke();
     p.y += p.speed;
@@ -308,7 +309,7 @@ function animateSnow() {
   wParticles.forEach(p => {
     wCtx.beginPath();
     wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    wCtx.fillStyle = `rgba(220,235,255,${p.op})`;
+    wCtx.fillStyle = `rgba(${accentRGB},${p.op})`;
     wCtx.fill();
     p.y += p.speed; p.x += p.drift;
     if (p.y > wCanvas.height) { p.y = -p.r; p.x = Math.random() * wCanvas.width; }
@@ -329,24 +330,25 @@ function animateSparkles() {
     const op = (Math.sin(p.life) + 1) / 2 * 0.25;
     wCtx.beginPath();
     wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    wCtx.fillStyle = `rgba(255,200,80,${op})`;
+    wCtx.fillStyle = `rgba(${accentRGB},${op})`;
     wCtx.fill();
   });
   wAnimId = requestAnimationFrame(animateSparkles);
 }
 
-/* ── 9. HERO NEURAL NETWORK (lightweight 2D canvas) ───────── */
-/* Replaces a ~600 KB Three.js dependency. Pauses when off-screen or
-   when the tab is hidden; honours prefers-reduced-motion. */
+/* ── 9. HERO RISK GRAPH (lightweight 2D canvas) ───────────── */
+/* A drifting node graph that reaches toward the pointer. Pauses when
+   off-screen or when the tab is hidden; static under reduced motion. */
 function initHeroCanvas() {
   const cv = document.getElementById('hero-canvas');
   if (!cv) return;
+  const panel = cv.parentElement;
   const ctx = cv.getContext('2d');
   const isMobile = window.innerWidth < 768;
-  const N = isMobile ? 34 : 64;
-  const LINK = isMobile ? 120 : 150;
+  const N = isMobile ? 30 : 58;
+  const LINK = isMobile ? 110 : 150, REACH = isMobile ? 130 : 190;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  let W = 0, H = 0, running = false, visible = true, mx = 0.5, my = 0.5, px = 0, py = 0;
+  let W = 0, H = 0, running = false, visible = true, hasPtr = false, ptrX = 0, ptrY = 0;
   const nodes = [];
 
   function resize() {
@@ -357,33 +359,40 @@ function initHeroCanvas() {
   resize();
   for (let i = 0; i < N; i++) {
     nodes.push({ x: Math.random() * W, y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
-      z: 0.4 + Math.random() * 0.6 });
+      vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: 1.2 + Math.random() * 1.8 });
   }
 
   function frame() {
     if (!running) return;
     ctx.clearRect(0, 0, W, H);
-    px += (mx - px) * 0.04; py += (my - py) * 0.04;
-    const ox = (px - 0.5) * 30, oy = (py - 0.5) * 18;
     for (const n of nodes) {
+      if (hasPtr) {
+        const dx = ptrX - n.x, dy = ptrY - n.y, d2 = dx * dx + dy * dy;
+        if (d2 < REACH * REACH && d2 > 1) { const f = 0.012; n.x += dx * f; n.y += dy * f; }
+      }
       n.x += n.vx; n.y += n.vy;
       if (n.x < 0 || n.x > W) n.vx *= -1;
       if (n.y < 0 || n.y > H) n.vy *= -1;
     }
     ctx.lineWidth = 1;
     for (let i = 0; i < N; i++) {
-      const a = nodes[i], ax = a.x + ox * a.z, ay = a.y + oy * a.z;
+      const a = nodes[i];
       for (let j = i + 1; j < N; j++) {
-        const b = nodes[j], bx = b.x + ox * b.z, by = b.y + oy * b.z;
-        const dx = ax - bx, dy = ay - by, dd = dx * dx + dy * dy;
+        const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, dd = dx * dx + dy * dy;
         if (dd < LINK * LINK) {
-          ctx.strokeStyle = `rgba(${accentRGB},${(1 - Math.sqrt(dd) / LINK) * 0.18})`;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.strokeStyle = `rgba(${accentRGB},${(1 - Math.sqrt(dd) / LINK) * 0.3})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
-      ctx.fillStyle = `rgba(${accentRGB},${0.35 + a.z * 0.5})`;
-      ctx.beginPath(); ctx.arc(ax, ay, 1.2 + a.z * 1.4, 0, 6.2832); ctx.fill();
+      if (hasPtr) {
+        const dx = a.x - ptrX, dy = a.y - ptrY, dd = dx * dx + dy * dy;
+        if (dd < REACH * REACH) {
+          ctx.strokeStyle = `rgba(${accentRGB},${(1 - Math.sqrt(dd) / REACH) * 0.65})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ptrX, ptrY); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = `rgba(${accentRGB},0.75)`;
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
     }
     requestAnimationFrame(frame);
   }
@@ -392,7 +401,10 @@ function initHeroCanvas() {
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(cv);
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-  if (FINE_POINTER) window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
+  if (FINE_POINTER) {
+    panel.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); ptrX = e.clientX - r.left; ptrY = e.clientY - r.top; hasPtr = true; }, { passive: true });
+    panel.addEventListener('pointerleave', () => { hasPtr = false; });
+  }
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
   if (REDUCED) { running = true; frame(); running = false; } else start();
 }
@@ -418,69 +430,125 @@ function initCursor() {
   document.addEventListener('mousedown', () => ring.classList.add('clicking'));
   document.addEventListener('mouseup',   () => ring.classList.remove('clicking'));
   /* delegated so dynamically filtered / added elements work too */
-  const HOVER = 'a,button,.tilt-card,.lang-opt,.chip-filter';
+  const HOVER = 'a,button,.lang-opt';
   document.addEventListener('mouseover', e => { if (e.target.closest(HOVER)) ring.classList.add('hovering'); });
   document.addEventListener('mouseout',  e => { if (e.target.closest(HOVER)) ring.classList.remove('hovering'); });
 }
 
-/* ── 11. 3D CARD TILT ─────────────────────────────────────── */
-function initCardTilt() {
-  if (!FINE_POINTER || REDUCED) return;
-  document.querySelectorAll('.tilt-card').forEach(card => {
-    const shine = card.querySelector('.card-shine');
-    let raf = 0, ex = 0, ey = 0;
-    const apply = () => {
-      raf = 0;
-      const r = card.getBoundingClientRect();
-      const x = (ex - r.left) / r.width - 0.5;
-      const y = (ey - r.top) / r.height - 0.5;
-      card.style.transform = `perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translate3d(0,-4px,0)`;
-      if (shine) shine.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.09), transparent 65%)`;
-    };
-    card.addEventListener('mouseenter', () => card.classList.add('tilting'));
-    card.addEventListener('mousemove', e => { ex = e.clientX; ey = e.clientY; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
-    card.addEventListener('mouseleave', () => {
-      card.classList.remove('tilting');
-      card.style.transform = '';
-      if (shine) shine.style.background = '';
-    });
+/* ── 12. HERO NAME: split, fit, parallax ──────────────────── */
+function initHeroName() {
+  const name = document.getElementById('hero-name');
+  if (!name) return { fit() {} };
+  let i = 0;
+  name.querySelectorAll('.hn-line').forEach(line => {
+    const t = line.textContent;
+    line.textContent = '';
+    for (const c of t) {
+      const sp = document.createElement('span');
+      sp.className = 'ch'; sp.style.setProperty('--i', i++); sp.textContent = c;
+      line.appendChild(sp);
+    }
   });
+  const panel = name.closest('.hero-panel');
+  const fit = () => {
+    const mobile = window.innerWidth <= 560;
+    name.style.fontSize = '100px';
+    const avail = panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2;
+    const lines = [...name.querySelectorAll('.hn-line')];
+    const extent = ls => ls[ls.length - 1].lastElementChild.getBoundingClientRect().right - ls[0].firstElementChild.getBoundingClientRect().left;
+    const widest = mobile ? Math.max(...lines.map(l => extent([l]))) : extent(lines);
+    name.style.fontSize = Math.min(100 * avail / widest, 400) + 'px';
+  };
+  fit();
+  if (FINE_POINTER && !REDUCED) {
+    let tx = 0, cx = 0, raf = 0;
+    const tick = () => { cx += (tx - cx) * 0.08; name.style.transform = `translate3d(${cx}px,0,0)`; raf = Math.abs(tx - cx) > 0.05 ? requestAnimationFrame(tick) : 0; };
+    panel.addEventListener('pointermove', e => { const r = panel.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * -26; if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
+  return { fit };
 }
 
-/* ── 12. TEXT SCRAMBLE (Hero Name) ────────────────────────── */
-class TextScramble {
-  constructor(el) {
-    this.el = el;
-    this.chars = '!<>-_\\/[]{}—=+*^?#₹$€αβγδ01';
-    this.update = this.update.bind(this);
+/* ── 12b. STATEMENT: words light up as you read ───────────── */
+var _stmtBound = false;
+function initStatement() {
+  const el = document.getElementById('statement');
+  if (!el) return;
+  const text = el.textContent.trim();
+  el.textContent = '';
+  const words = text.split(/\s+/).map(w => {
+    const sp = document.createElement('span');
+    sp.className = 'w'; sp.textContent = w;
+    el.appendChild(sp); el.appendChild(document.createTextNode(' '));
+    return sp;
+  });
+  const update = () => {
+    const r = el.getBoundingClientRect(), vh = window.innerHeight;
+    // 0 when the block enters the lower third, 1 when its end passes the middle
+    const p = Math.min(Math.max((vh * 0.85 - r.top) / (r.height + vh * 0.3), 0), 1);
+    const lit = Math.round(p * words.length * 1.15);
+    words.forEach((w, i) => w.classList.toggle('on', REDUCED || i < lit));
+  };
+  el._update = update;
+  update();
+  if (!_stmtBound) {
+    _stmtBound = true;
+    let t = false;
+    window.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; const e = document.getElementById('statement'); e && e._update && e._update(); }); } }, { passive: true });
   }
-  setText(txt) {
-    const old = this.el.innerText;
-    const len = Math.max(old.length, txt.length);
-    this.promise = new Promise(res => { this.resolve = res; });
-    this.queue = Array.from({length:len}, (_,i) => ({
-      from: old[i]||'', to: txt[i]||'',
-      start: Math.floor(Math.random()*18),
-      end:   Math.floor(Math.random()*18) + Math.floor(Math.random()*18),
-      char: ''
-    }));
-    cancelAnimationFrame(this.frame);
-    this.frameN = 0; this.update();
-    return this.promise;
-  }
-  update() {
-    let out='', done=0;
-    for (const q of this.queue) {
-      if (this.frameN >= q.end)          { done++; out += q.to; }
-      else if (this.frameN >= q.start)   {
-        if (!q.char||Math.random()<0.28) q.char = this.chars[Math.floor(Math.random()*this.chars.length)];
-        out += `<span class="scramble-char">${q.char}</span>`;
-      } else { out += q.from; }
-    }
-    this.el.innerHTML = out;
-    if (done === this.queue.length) this.resolve();
-    else { this.frame = requestAnimationFrame(this.update); this.frameN++; }
-  }
+}
+
+/* ── 12c. STACKED PROJECT CARDS ───────────────────────────── */
+function initStack() {
+  const cards = [...document.querySelectorAll('.stack-card')];
+  if (!cards.length || REDUCED) return;
+  const mq = window.matchMedia('(max-width: 900px)');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    cards.forEach((c, i) => {
+      if (mq.matches) { c.style.transform = ''; c.style.removeProperty('--dim'); return; }
+      const next = cards[i + 1];
+      if (!next) return;
+      const top = parseFloat(getComputedStyle(c).top) || 0;
+      const h = c.offsetHeight;
+      const t = Math.min(Math.max(1 - (next.getBoundingClientRect().top - top) / h, 0), 1);
+      c.style.transform = `scale(${1 - t * 0.05})`;
+      c.style.setProperty('--dim', (t * 0.55).toFixed(3));
+    });
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
+/* ── 12d. THEME TOGGLE (circular reveal) ──────────────────── */
+function initTheme() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  const root = document.documentElement;
+  const sync = () => {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', dark ? '#080c18' : '#edf0f5');
+    refreshAccent();
+  };
+  sync();
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const apply = () => { root.setAttribute('data-theme', next); try { localStorage.setItem('pm_theme', next); } catch {} sync(); };
+    if (!document.startViewTransition || REDUCED) { apply(); return; }
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(0.65,0,0.35,1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    });
+  });
 }
 
 /* ── 13. COUNTER ANIMATION ────────────────────────────────── */
@@ -530,12 +598,6 @@ function initSkillBars() {
   bars.forEach(b => obs.observe(b));
 }
 
-function initCounterObserver() {
-  const metricsEl = document.querySelector('.hero-metrics');
-  if (!metricsEl) return;
-  // Hero metrics are visible on load; run after brief delay
-  setTimeout(animateCounters, 900);
-}
 
 /* ── 15. ACTIVE NAV ───────────────────────────────────────── */
 function initActiveNav() {
@@ -604,28 +666,6 @@ function initMagnetic() {
   });
 }
 
-/* ── 19b. DESIGN WORK FILTER ──────────────────────────────── */
-function initDesignFilter() {
-  const bar = document.getElementById('design-filters');
-  const grid = document.getElementById('design-grid');
-  if (!bar || !grid) return;
-  const cards = [...grid.querySelectorAll('.design-card')];
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('.chip-filter');
-    if (!b) return;
-    bar.querySelectorAll('.chip-filter').forEach(x => {
-      const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on);
-    });
-    const f = b.dataset.filter;
-    cards.forEach(c => {
-      const show = f === 'all' || c.dataset.cat.split(' ').includes(f);
-      c.classList.toggle('is-hidden', !show);
-    });
-    const n = cards.filter(c => !c.classList.contains('is-hidden')).length;
-    document.getElementById('design-count').textContent = n + (n === 1 ? ' project' : ' projects');
-  });
-}
-
 /* ── 20. YEAR ─────────────────────────────────────────────── */
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -641,30 +681,29 @@ if (savedLang && T[savedLang]) applyLang(savedLang); else refreshAccent();
 const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1200 }) : (fn) => setTimeout(fn, 200);
 
 function boot() {
-  advanceLoader(100, 'Welcome.');
-  // Reveal the page on the next frame; cap font wait at 500 ms.
-  const fontsReady = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 500))]) : Promise.resolve();
-  fontsReady.then(() => requestAnimationFrame(hideLoader));
+  advanceLoader(100);
+  const nameApi = initHeroName();
+  initStatement();
+  initTheme();
 
-  initReveal();
+  const hero = document.getElementById('hero');
+  const fontsReady = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 600))]) : Promise.resolve();
+  fontsReady.then(() => {
+    nameApi.fit();                       // re-measure once real fonts are in
+    requestAnimationFrame(() => {
+      hideLoader();
+      requestAnimationFrame(() => { hero && hero.classList.add('is-in'); setTimeout(animateCounters, 500); });
+    });
+  });
+
   initSkillBars();
-  initCounterObserver();
   initActiveNav();
   initScroll();
   initMobileNav();
   initCursor();
-  initCardTilt();
   initMagnetic();
-  initDesignFilter();
+  initStack();
   initSmoothAnchors();
-
-  const sf = document.getElementById('scramble-first');
-  const sl = document.getElementById('scramble-last');
-  if (sf && sl && !REDUCED) {
-    const a = new TextScramble(sf), b = new TextScramble(sl);
-    setTimeout(() => a.setText('Pratik'), 150);
-    setTimeout(() => b.setText('Mandge'), 400);
-  }
 
   // Non-critical, off the main path
   idle(() => { initHeroCanvas(); });
