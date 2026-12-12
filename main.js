@@ -68,24 +68,30 @@ let currentLang = 'en';
 let geoData = null;
 let weatherCode = 0;
 let weatherTimer = null;
-let threeScene = null;
+
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE_POINTER = window.matchMedia('(pointer:fine)').matches;
+let accentRGB = '200,151,42';
+function refreshAccent() {
+  const v = getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim();
+  if (v) accentRGB = v.replace(/\s+/g,'');
+}
 
 /* ── 3. LOADER ────────────────────────────────────────────── */
+/* Non-blocking: the page is usable immediately; the splash only covers
+   the first paint + font swap and never waits on the network. */
 const loader = document.getElementById('loader');
 const loaderFill = document.getElementById('loader-fill');
 const loaderText = document.getElementById('loader-text');
-const loaderMsgs = [
-  'Detecting your location…','Fetching weather data…',
-  'Loading neural network…','Rendering the experience…'
-];
-let loaderStep = 0;
 function advanceLoader(pct, msg) {
-  loaderFill.style.width = pct + '%';
-  if (msg) loaderText.textContent = msg;
+  if (loaderFill) loaderFill.style.transform = 'scaleX(' + pct / 100 + ')';
+  if (msg && loaderText) loaderText.textContent = msg;
 }
 function hideLoader() {
+  if (!loader) return;
   loader.classList.add('hidden');
-  setTimeout(() => loader.remove(), 700);
+  setTimeout(() => loader.remove(), 500);
 }
 
 /* ── 4. i18n ──────────────────────────────────────────────── */
@@ -112,7 +118,8 @@ function applyLang(lang) {
     b.classList.toggle('active', b.dataset.lang === lang);
   });
   currentLang = lang;
-  localStorage.setItem('pm_lang', lang);
+  try { localStorage.setItem('pm_lang', lang); } catch {}
+  refreshAccent();
 }
 
 function loadLangFont(lang) {
@@ -159,7 +166,7 @@ const WMO_ICONS = {
 function getWmoIcon(code) {
   return WMO_ICONS[code] || WMO_ICONS[Math.floor(code/10)*10] || '🌡';
 }
-function getWeatherClass(code, tempC) {
+function getWeatherClass(code) {
   if (code >= 95) return 'weather-storm';
   if (code >= 71 && code <= 77) return 'weather-snow';
   if (code >= 51 && code <= 82) return 'weather-rain';
@@ -168,49 +175,53 @@ function getWeatherClass(code, tempC) {
   return 'weather-cloudy';
 }
 
-async function fetchWeather(lat, lon) {
+/* fetch with a hard timeout so a slow API can never stall anything */
+async function fetchJSON(url, ms = 3500) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&wind_speed_unit=kmh&timezone=auto`;
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    return await r.json();
+    const r = await fetch(url, { signal: ctl.signal });
+    return r.ok ? await r.json() : null;
   } catch { return null; }
+  finally { clearTimeout(t); }
 }
 
+function paintWeather(c) {
+  document.getElementById('w-icon').textContent = getWmoIcon(c.code);
+  document.getElementById('w-temp').textContent = c.temp + '°C';
+  document.getElementById('w-city').textContent = c.city;
+  const cls = getWeatherClass(c.code);
+  document.body.classList.remove('weather-sunny','weather-rain','weather-snow','weather-fog','weather-cloudy','weather-storm');
+  document.body.classList.add(cls);
+  weatherCode = c.code;
+  startWeatherParticles(cls);
+  refreshAccent();
+}
+
+/* Runs in the background after first paint. Result is cached for 20 min
+   so repeat visits show weather instantly with zero network. */
 async function initWeather() {
-  advanceLoader(20, 'Detecting your location…');
+  const KEY = 'pm_weather_v1', TTL = 20 * 60 * 1000;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+  if (cached && Date.now() - cached.at < TTL) {
+    paintWeather(cached); startClock(cached.tz); return;
+  }
   let lat = 12.9716, lon = 77.5946, city = 'Bangalore', tz = 'Asia/Kolkata';
-  try {
-    const geo = await fetch('https://get.geojs.io/v1/ip/geo.json');
-    if (geo.ok) {
-      const d = await geo.json();
-      lat = parseFloat(d.latitude) || lat; lon = parseFloat(d.longitude) || lon;
-      city = d.city || city; tz = d.timezone || tz;
-      geoData = d;
-      // Auto-detect language from country
-      const saved = localStorage.getItem('pm_lang');
-      if (!saved && d.country_code === 'IN') applyLang('en');
-    }
-  } catch {}
-  advanceLoader(55, 'Fetching weather data…');
-  const w = await fetchWeather(lat, lon);
+  const d = await fetchJSON('https://get.geojs.io/v1/ip/geo.json');
+  if (d) {
+    lat = parseFloat(d.latitude) || lat; lon = parseFloat(d.longitude) || lon;
+    city = d.city || city; tz = d.timezone || tz; geoData = d;
+  }
+  startClock(tz);
+  const w = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);
   if (w && w.current) {
-    const temp = Math.round(w.current.temperature_2m);
-    weatherCode = w.current.weather_code;
-    document.getElementById('w-icon').textContent = getWmoIcon(weatherCode);
-    document.getElementById('w-temp').textContent = temp + '°C';
-    document.getElementById('w-city').textContent = city;
-    // Apply weather theme
-    const cls = getWeatherClass(weatherCode, temp);
-    document.body.classList.remove('weather-sunny','weather-rain','weather-snow','weather-fog','weather-cloudy','weather-storm');
-    document.body.classList.add(cls);
-    startWeatherParticles(cls);
+    const c = { temp: Math.round(w.current.temperature_2m), code: w.current.weather_code, city, tz, at: Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {}
+    paintWeather(c);
   } else {
     document.getElementById('w-city').textContent = city;
   }
-  // Start clock
-  startClock(tz);
-  advanceLoader(80, 'Loading neural network…');
 }
 
 /* ── 7. CLOCK ─────────────────────────────────────────────── */
@@ -240,9 +251,10 @@ function resizeWeatherCanvas() {
   wCanvas.height = window.innerHeight;
 }
 resizeWeatherCanvas();
-window.addEventListener('resize', resizeWeatherCanvas);
+let _wr; window.addEventListener('resize', () => { clearTimeout(_wr); _wr = setTimeout(resizeWeatherCanvas, 150); });
 
 function startWeatherParticles(cls) {
+  if (REDUCED) return;
   if (wAnimId) { cancelAnimationFrame(wAnimId); wAnimId = null; }
   wParticles = [];
   wCanvas.classList.remove('active');
@@ -323,148 +335,112 @@ function animateSparkles() {
   wAnimId = requestAnimationFrame(animateSparkles);
 }
 
-/* ── 9. THREE.JS NEURAL NETWORK ───────────────────────────── */
-function initThreeJS() {
-  if (typeof THREE === 'undefined') return;
-  const container = document.getElementById('hero-canvas');
-  if (!container) return;
-  const W = container.offsetWidth || window.innerWidth;
-  const H = container.offsetHeight || window.innerHeight;
-
-  const renderer = new THREE.WebGLRenderer({ canvas: container, alpha: true, antialias: true });
-  renderer.setSize(W, H);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0x000000, 0);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 200);
-  camera.position.set(0, 0, 40);
-
-  // Reduce node count on mobile
+/* ── 9. HERO NEURAL NETWORK (lightweight 2D canvas) ───────── */
+/* Replaces a ~600 KB Three.js dependency. Pauses when off-screen or
+   when the tab is hidden; honours prefers-reduced-motion. */
+function initHeroCanvas() {
+  const cv = document.getElementById('hero-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
   const isMobile = window.innerWidth < 768;
-  const NODE_COUNT = isMobile ? 40 : 80;
-  const CONNECT_DIST = isMobile ? 10 : 13;
+  const N = isMobile ? 34 : 64;
+  const LINK = isMobile ? 120 : 150;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0, running = false, visible = true, mx = 0.5, my = 0.5, px = 0, py = 0;
+  const nodes = [];
 
-  // Node positions & velocities
-  const pos = new Float32Array(NODE_COUNT * 3);
-  const nodeData = [];
-  for (let i = 0; i < NODE_COUNT; i++) {
-    const x = (Math.random() - 0.5) * 55;
-    const y = (Math.random() - 0.5) * 30;
-    const z = (Math.random() - 0.5) * 20;
-    pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z;
-    nodeData.push({ x, y, z, vx:(Math.random()-0.5)*0.018, vy:(Math.random()-0.5)*0.015, vz:(Math.random()-0.5)*0.008 });
+  function resize() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  const nodeGeo = new THREE.BufferGeometry();
-  nodeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const nodeMat = new THREE.PointsMaterial({ size: 0.35, color: 0xc8972a, transparent: true, opacity: 0.85 });
-  scene.add(new THREE.Points(nodeGeo, nodeMat));
+  resize();
+  for (let i = 0; i < N; i++) {
+    nodes.push({ x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+      z: 0.4 + Math.random() * 0.6 });
+  }
 
-  // Lines
-  const MAX_LINES = NODE_COUNT * 5;
-  const linePts = new Float32Array(MAX_LINES * 6);
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePts, 3));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xc8972a, transparent: true, opacity: 0.08 });
-  const linesMesh = new THREE.LineSegments(lineGeo, lineMat);
-  scene.add(linesMesh);
-
-  function updateLines() {
-    let count = 0;
-    for (let i = 0; i < NODE_COUNT && count < MAX_LINES; i++) {
-      for (let j = i+1; j < NODE_COUNT && count < MAX_LINES; j++) {
-        const dx = nodeData[i].x - nodeData[j].x;
-        const dy = nodeData[i].y - nodeData[j].y;
-        const dz = nodeData[i].z - nodeData[j].z;
-        if (Math.sqrt(dx*dx+dy*dy+dz*dz) < CONNECT_DIST) {
-          const o = count * 6;
-          linePts[o]=nodeData[i].x; linePts[o+1]=nodeData[i].y; linePts[o+2]=nodeData[i].z;
-          linePts[o+3]=nodeData[j].x; linePts[o+4]=nodeData[j].y; linePts[o+5]=nodeData[j].z;
-          count++;
+  function frame() {
+    if (!running) return;
+    ctx.clearRect(0, 0, W, H);
+    px += (mx - px) * 0.04; py += (my - py) * 0.04;
+    const ox = (px - 0.5) * 30, oy = (py - 0.5) * 18;
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < N; i++) {
+      const a = nodes[i], ax = a.x + ox * a.z, ay = a.y + oy * a.z;
+      for (let j = i + 1; j < N; j++) {
+        const b = nodes[j], bx = b.x + ox * b.z, by = b.y + oy * b.z;
+        const dx = ax - bx, dy = ay - by, dd = dx * dx + dy * dy;
+        if (dd < LINK * LINK) {
+          ctx.strokeStyle = `rgba(${accentRGB},${(1 - Math.sqrt(dd) / LINK) * 0.18})`;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
         }
       }
+      ctx.fillStyle = `rgba(${accentRGB},${0.35 + a.z * 0.5})`;
+      ctx.beginPath(); ctx.arc(ax, ay, 1.2 + a.z * 1.4, 0, 6.2832); ctx.fill();
     }
-    lineGeo.setDrawRange(0, count * 2);
-    lineGeo.attributes.position.needsUpdate = true;
+    requestAnimationFrame(frame);
   }
+  const start = () => { if (!running && visible && !document.hidden && !REDUCED) { running = true; requestAnimationFrame(frame); } };
+  const stop  = () => { running = false; };
 
-  let mx = 0, my = 0;
-  document.addEventListener('mousemove', e => {
-    mx = (e.clientX / window.innerWidth - 0.5) * 15;
-    my = -(e.clientY / window.innerHeight - 0.5) * 8;
-  });
-
-  // Animate
-  function animate() {
-    requestAnimationFrame(animate);
-    for (let i = 0; i < NODE_COUNT; i++) {
-      const d = nodeData[i];
-      d.x += d.vx; d.y += d.vy; d.z += d.vz;
-      if (Math.abs(d.x) > 30) d.vx *= -1;
-      if (Math.abs(d.y) > 16) d.vy *= -1;
-      if (Math.abs(d.z) > 12) d.vz *= -1;
-      pos[i*3]=d.x; pos[i*3+1]=d.y; pos[i*3+2]=d.z;
-    }
-    nodeGeo.attributes.position.needsUpdate = true;
-    updateLines();
-    camera.position.x += (mx * 0.06 - camera.position.x) * 0.025;
-    camera.position.y += (my * 0.06 - camera.position.y) * 0.025;
-    camera.lookAt(0, 0, 0);
-    renderer.render(scene, camera);
-  }
-  animate();
-  threeScene = { renderer, camera, nodeMat, lineMat };
-
-  window.addEventListener('resize', () => {
-    const w = container.offsetWidth; const h = container.offsetHeight;
-    renderer.setSize(w, h);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  });
-}
-
-/* Update Three.js accent color when theme changes */
-function updateThreeColor(hex) {
-  if (!threeScene) return;
-  const c = new THREE.Color(hex);
-  threeScene.nodeMat.color = c;
-  threeScene.lineMat.color = c;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(cv);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  if (FINE_POINTER) window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+  if (REDUCED) { running = true; frame(); running = false; } else start();
 }
 
 /* ── 10. CUSTOM CURSOR ────────────────────────────────────── */
-const curDot  = document.getElementById('cursor-dot');
-const curRing = document.getElementById('cursor-ring');
-if (curDot && window.matchMedia('(pointer:fine)').matches) {
-  let rx = 0, ry = 0;
-  document.addEventListener('mousemove', e => {
-    curDot.style.left = e.clientX + 'px';
-    curDot.style.top  = e.clientY + 'px';
-    rx += (e.clientX - rx) * 0.12;
-    ry += (e.clientY - ry) * 0.12;
-    curRing.style.left = e.clientX + 'px';
-    curRing.style.top  = e.clientY + 'px';
-  });
-  document.addEventListener('mousedown', () => { curRing.classList.add('clicking'); curDot.style.transform='translate(-50%,-50%) scale(1.8)'; });
-  document.addEventListener('mouseup',   () => { curRing.classList.remove('clicking'); curDot.style.transform=''; });
-  document.querySelectorAll('a,button,.tilt-card,.lang-opt').forEach(el => {
-    el.addEventListener('mouseenter', () => curRing.classList.add('hovering'));
-    el.addEventListener('mouseleave', () => curRing.classList.remove('hovering'));
-  });
+/* GPU-composited (transform only) with a rAF-driven lerp for the ring. */
+function initCursor() {
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  if (!dot || !ring || !FINE_POINTER) return;
+  document.documentElement.classList.add('has-cursor');
+  let tx = -100, ty = -100, rx = -100, ry = -100, raf = 0;
+  const loop = () => {
+    rx += (tx - rx) * 0.18; ry += (ty - ry) * 0.18;
+    dot.style.transform = `translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;
+    raf = (Math.abs(tx - rx) + Math.abs(ty - ry) > 0.1) ? requestAnimationFrame(loop) : 0;
+  };
+  window.addEventListener('mousemove', e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('mousedown', () => ring.classList.add('clicking'));
+  document.addEventListener('mouseup',   () => ring.classList.remove('clicking'));
+  /* delegated so dynamically filtered / added elements work too */
+  const HOVER = 'a,button,.tilt-card,.lang-opt,.chip-filter';
+  document.addEventListener('mouseover', e => { if (e.target.closest(HOVER)) ring.classList.add('hovering'); });
+  document.addEventListener('mouseout',  e => { if (e.target.closest(HOVER)) ring.classList.remove('hovering'); });
 }
 
 /* ── 11. 3D CARD TILT ─────────────────────────────────────── */
 function initCardTilt() {
-  if (window.matchMedia('(pointer:coarse)').matches) return;
+  if (!FINE_POINTER || REDUCED) return;
   document.querySelectorAll('.tilt-card').forEach(card => {
     const shine = card.querySelector('.card-shine');
-    card.addEventListener('mousemove', e => {
+    let raf = 0, ex = 0, ey = 0;
+    const apply = () => {
+      raf = 0;
       const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top)  / r.height - 0.5;
-      card.style.transform = `perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(8px)`;
-      if (shine) shine.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.1), transparent 65%)`;
-    });
+      const x = (ex - r.left) / r.width - 0.5;
+      const y = (ey - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translate3d(0,-4px,0)`;
+      if (shine) shine.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.09), transparent 65%)`;
+    };
+    card.addEventListener('mouseenter', () => card.classList.add('tilting'));
+    card.addEventListener('mousemove', e => { ex = e.clientX; ey = e.clientY; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
     card.addEventListener('mouseleave', () => {
+      card.classList.remove('tilting');
       card.style.transform = '';
       if (shine) shine.style.background = '';
     });
@@ -575,22 +551,20 @@ function initActiveNav() {
   sections.forEach(s => obs.observe(s));
 }
 
-/* ── 16. SCROLL PROGRESS ──────────────────────────────────── */
-function initProgress() {
+/* ── 16. SCROLL PROGRESS + HEADER (one rAF-throttled handler) ─ */
+function initScroll() {
   const bar = document.getElementById('progress-bar');
-  window.addEventListener('scroll', () => {
-    const scrolled = document.documentElement.scrollTop;
-    const total    = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
-  }, { passive: true });
-}
-
-/* ── 17. STICKY HEADER ────────────────────────────────────── */
-function initHeader() {
   const header = document.getElementById('site-header');
-  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.transform = `scaleX(${total > 0 ? Math.min(y / total, 1) : 0})`;
+    if (header) header.classList.toggle('scrolled', y > 10);
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
 }
 
 /* ── 18. HAMBURGER MOBILE NAV ─────────────────────────────── */
@@ -614,15 +588,41 @@ function initMobileNav() {
 
 /* ── 19. MAGNETIC BUTTONS ─────────────────────────────────── */
 function initMagnetic() {
-  if (window.matchMedia('(pointer:coarse)').matches) return;
+  if (!FINE_POINTER || REDUCED) return;
   document.querySelectorAll('.magnetic').forEach(el => {
+    let raf = 0, ex = 0, ey = 0;
     el.addEventListener('mousemove', e => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width/2);
-      const dy = e.clientY - (r.top  + r.height/2);
-      el.style.transform = `translate(${dx*0.18}px, ${dy*0.18}px)`;
-    });
+      ex = e.clientX; ey = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate3d(${(ex - r.left - r.width/2)*0.18}px, ${(ey - r.top - r.height/2)*0.18}px, 0)`;
+      });
+    }, { passive: true });
     el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+  });
+}
+
+/* ── 19b. DESIGN WORK FILTER ──────────────────────────────── */
+function initDesignFilter() {
+  const bar = document.getElementById('design-filters');
+  const grid = document.getElementById('design-grid');
+  if (!bar || !grid) return;
+  const cards = [...grid.querySelectorAll('.design-card')];
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('.chip-filter');
+    if (!b) return;
+    bar.querySelectorAll('.chip-filter').forEach(x => {
+      const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on);
+    });
+    const f = b.dataset.filter;
+    cards.forEach(c => {
+      const show = f === 'all' || c.dataset.cat.split(' ').includes(f);
+      c.classList.toggle('is-hidden', !show);
+    });
+    const n = cards.filter(c => !c.classList.contains('is-hidden')).length;
+    document.getElementById('design-count').textContent = n + (n === 1 ? ' project' : ' projects');
   });
 }
 
@@ -631,45 +631,59 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ── 21. RESTORE SAVED LANGUAGE ───────────────────────────── */
-const savedLang = localStorage.getItem('pm_lang');
-if (savedLang && T[savedLang]) applyLang(savedLang);
+let savedLang = null;
+try { savedLang = localStorage.getItem('pm_lang'); } catch {}
+if (savedLang && T[savedLang]) applyLang(savedLang); else refreshAccent();
 
 /* ── 22. BOOT SEQUENCE ────────────────────────────────────── */
-async function boot() {
-  advanceLoader(5, 'Initialising…');
-  // Init weather (handles geolocation + weather fetch)
-  await initWeather();
-  advanceLoader(80, 'Loading neural network…');
-  // Give DOM a tick before starting Three.js
-  await new Promise(r => setTimeout(r, 80));
-  initThreeJS();
-  advanceLoader(95, 'Rendering the experience…');
-  await new Promise(r => setTimeout(r, 120));
+/* Critical path = HTML + CSS + this file. Everything else is deferred
+   to idle time so first paint and interaction are never blocked. */
+const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1200 }) : (fn) => setTimeout(fn, 200);
+
+function boot() {
   advanceLoader(100, 'Welcome.');
-  await new Promise(r => setTimeout(r, 400));
-  hideLoader();
-  // Init everything else
+  // Reveal the page on the next frame; cap font wait at 500 ms.
+  const fontsReady = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 500))]) : Promise.resolve();
+  fontsReady.then(() => requestAnimationFrame(hideLoader));
+
   initReveal();
   initSkillBars();
   initCounterObserver();
   initActiveNav();
-  initProgress();
-  initHeader();
+  initScroll();
   initMobileNav();
+  initCursor();
   initCardTilt();
   initMagnetic();
-  // Scramble hero name
-  const scrambleFirst = document.getElementById('scramble-first');
-  const scrambleLast  = document.getElementById('scramble-last');
-  if (scrambleFirst && scrambleLast) {
-    const sfx = new TextScramble(scrambleFirst);
-    const slx = new TextScramble(scrambleLast);
-    setTimeout(() => sfx.setText('Pratik'), 200);
-    setTimeout(() => slx.setText('Mandge'), 500);
+  initDesignFilter();
+  initSmoothAnchors();
+
+  const sf = document.getElementById('scramble-first');
+  const sl = document.getElementById('scramble-last');
+  if (sf && sl && !REDUCED) {
+    const a = new TextScramble(sf), b = new TextScramble(sl);
+    setTimeout(() => a.setText('Pratik'), 150);
+    setTimeout(() => b.setText('Mandge'), 400);
   }
+
+  // Non-critical, off the main path
+  idle(() => { initHeroCanvas(); });
+  idle(() => { initWeather(); });
 }
 
-// Wait for DOM + Three.js CDN
+/* Smooth in-page navigation with a header offset + focus management */
+function initSmoothAnchors() {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute('href') === '#') return;
+    const t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+    history.pushState(null, '', a.getAttribute('href'));
+  });
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot);
 } else {

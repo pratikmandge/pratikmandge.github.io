@@ -13,11 +13,11 @@
   <meta property="og:title" content="Pratik Mandge — Software Engineer · Applied AI & Fintech" />
   <meta property="og:description" content="Building production ML and LLM systems in regulated fintech." />
   <meta property="og:url" content="https://pratikmandge.github.io/" />
-  <meta property="og:image" content="https://pratikmandge.github.io/og-image.jpg" />
+  <meta property="og:image" content="https://pratikmandge.github.io/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pratik Mandge — Software Engineer" />
   <meta name="twitter:description" content="Software Engineer · Applied AI · Fintech" />
-  <meta name="twitter:image" content="https://pratikmandge.github.io/og-image.jpg" />
+  <meta name="twitter:image" content="https://pratikmandge.github.io/og-image.png" />
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -37,8 +37,12 @@
 
   <!-- Primary Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://get.geojs.io" />
+  <link rel="dns-prefetch" href="https://api.open-meteo.com" />
+  <meta name="theme-color" content="#050810" />
+  <link rel="preload" href="style.css" as="style" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -51,7 +55,7 @@
   <div id="loader" class="loader">
     <div class="loader-inner">
       <div class="loader-monogram">PM</div>
-      <p class="loader-text" id="loader-text">Detecting your location…</p>
+      <p class="loader-text" id="loader-text">Loading…</p>
       <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
     </div>
   </div>
@@ -75,6 +79,7 @@
         <li><a href="#about"      data-i18n="nav_about">About</a></li>
         <li><a href="#experience" data-i18n="nav_exp">Experience</a></li>
         <li><a href="#projects"   data-i18n="nav_projects">Projects</a></li>
+        <li><a href="#design">Design</a></li>
         <li><a href="#skills"     data-i18n="nav_skills">Skills</a></li>
         <li><a href="#writing"    data-i18n="nav_writing">Writing</a></li>
         <li><a href="#contact"    data-i18n="nav_contact">Contact</a></li>
@@ -492,12 +497,133 @@
     </section>
 
     <!-- ═══════════════════════════════════════════════
-         SKILLS
+         DESIGN WORK
     ═══════════════════════════════════════════════ -->
-    <section class="section section-alt" id="skills">
+    <section class="section section-alt" id="design">
       <div class="section-inner">
         <div class="section-head reveal">
           <span class="section-num">04</span>
+          <h2>Design &amp; Live Sites</h2>
+        </div>
+
+        <div class="live-grid">
+          <a class="live-card reveal tilt-card" href="https://ashishtewari.in/" target="_blank" rel="noopener noreferrer">
+            <div class="card-shine"></div>
+            <span class="live-kicker">Featured · Live site</span>
+            <h3>ashishtewari.in</h3>
+            <p>Portfolio website, live in production.</p>
+            <span class="live-cta">Visit site <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="live-card reveal delay-1 tilt-card" href="https://www.identia.com/" target="_blank" rel="noopener noreferrer">
+            <div class="card-shine"></div>
+            <span class="live-kicker">Live site</span>
+            <h3>identia.com</h3>
+            <p>Company website, live in production.</p>
+            <span class="live-cta">Visit site <span aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+
+        <div class="design-bar reveal">
+          <div class="design-filters" id="design-filters" role="group" aria-label="Filter design work">
+            <button class="chip-filter active" data-filter="all" aria-pressed="true">All</button>
+            <button class="chip-filter" data-filter="web" aria-pressed="false">Web</button>
+            <button class="chip-filter" data-filter="mobile" aria-pressed="false">Mobile</button>
+            <button class="chip-filter" data-filter="dashboard" aria-pressed="false">Dashboards</button>
+          </div>
+          <span class="design-count" id="design-count" aria-live="polite">13 projects</span>
+        </div>
+
+        <div class="design-grid" id="design-grid">
+          <a class="design-card reveal" data-cat="web" style="--h:20" href="https://dribbble.com/shots/27389159-Landing-Page-Design-for-Lodge-Booking" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">L</span><span class="design-idx">01</span></span>
+            <span class="design-meta"><span class="design-tag">Landing Page</span><span class="design-title">Landing Page Design for Lodge Booking</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:67" href="https://dribbble.com/shots/27377874-Food-Tracking-Mobile-App-UI-with-AI-Scan" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">02</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Food Tracking Mobile App UI with AI Scan</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="web" style="--h:114" href="https://dribbble.com/shots/27144248-Nutrition-eCommerce-Website-UI-Design" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">E</span><span class="design-idx">03</span></span>
+            <span class="design-meta"><span class="design-tag">E-commerce</span><span class="design-title">Nutrition eCommerce Website UI Design</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="web dashboard" style="--h:161" href="https://dribbble.com/shots/26544442--Case-Study-SaaS-UI-UX-Design-for-Upstream" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">C</span><span class="design-idx">04</span></span>
+            <span class="design-meta"><span class="design-tag">Case Study</span><span class="design-title">SaaS UI/UX Design for Upstream</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="dashboard" style="--h:208" href="https://dribbble.com/shots/26889663-Simulation-Dashboard-UI-AirlineSim" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">D</span><span class="design-idx">05</span></span>
+            <span class="design-meta"><span class="design-tag">Dashboard</span><span class="design-title">Simulation Dashboard UI — AirlineSim</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="web" style="--h:255" href="https://dribbble.com/shots/27385835-BURGY-Burger-Delivery-Website-UI-UX-Design" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">W</span><span class="design-idx">06</span></span>
+            <span class="design-meta"><span class="design-tag">Website</span><span class="design-title">BURGY — Burger Delivery Website</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:302" href="https://dribbble.com/shots/27802914-Healthcare-Mobile-App-UI-Design" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">07</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Healthcare Mobile App UI</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:349" href="https://dribbble.com/shots/27837051-Engineering-Recruitment-Mobile-Design" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">08</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Engineering Recruitment Mobile Design</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="dashboard" style="--h:36" href="https://dribbble.com/shots/27367688-Fleet-Dispatch-Tablet-Dashboard" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">D</span><span class="design-idx">09</span></span>
+            <span class="design-meta"><span class="design-tag">Dashboard</span><span class="design-title">Fleet Dispatch Tablet Dashboard</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="dashboard web" style="--h:83" href="https://dribbble.com/shots/27222028-UI-UX-Design-Document-Editor-Dashboard-Inkwise" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">D</span><span class="design-idx">10</span></span>
+            <span class="design-meta"><span class="design-tag">Dashboard</span><span class="design-title">Inkwise — Document Editor Dashboard</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:130" href="https://dribbble.com/shots/27869110-Crypto-Wallet-Staking-Mobile-App-UI-Design" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">11</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Crypto Wallet &amp; Staking Mobile App</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:177" href="https://dribbble.com/shots/27203122-Kids-Learning-App-UI-Gamified-Education" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">12</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Kids Learning App — Gamified Education</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+          <a class="design-card reveal" data-cat="mobile" style="--h:224" href="https://dribbble.com/shots/27759919-Digital-Tipping-Payment-Mobile-App" target="_blank" rel="noopener noreferrer">
+            <span class="design-cover" aria-hidden="true"><span class="design-glyph">M</span><span class="design-idx">13</span></span>
+            <span class="design-meta"><span class="design-tag">Mobile App</span><span class="design-title">Digital Tipping Payment Mobile App</span></span>
+            <span class="design-go" aria-hidden="true">↗</span>
+            <span class="sr-only">on Dribbble (opens in new tab)</span>
+          </a>
+        </div>
+        <p class="design-foot reveal">UI/UX shots published on Dribbble.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         SKILLS
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="skills">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <span class="section-num">05</span>
           <h2 data-i18n="sec_skills">Skills</h2>
         </div>
 
@@ -608,10 +734,10 @@
     <!-- ═══════════════════════════════════════════════
          WRITING
     ═══════════════════════════════════════════════ -->
-    <section class="section" id="writing">
+    <section class="section section-alt" id="writing">
       <div class="section-inner">
         <div class="section-head reveal">
-          <span class="section-num">05</span>
+          <span class="section-num">06</span>
           <h2 data-i18n="sec_writing">Writing</h2>
         </div>
 
@@ -665,10 +791,10 @@
     <!-- ═══════════════════════════════════════════════
          CONTACT
     ═══════════════════════════════════════════════ -->
-    <section class="section section-alt" id="contact">
+    <section class="section" id="contact">
       <div class="section-inner contact-inner">
         <div class="section-head reveal">
-          <span class="section-num">06</span>
+          <span class="section-num">07</span>
           <h2 data-i18n="sec_contact">Contact</h2>
         </div>
 
@@ -720,8 +846,6 @@
     </div>
   </footer>
 
-  <!-- Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js" defer></script>
 </body>
 </html>
