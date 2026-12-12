@@ -460,11 +460,6 @@ function initHeroName() {
     name.style.fontSize = Math.min(100 * avail / widest, 400) + 'px';
   };
   fit();
-  if (FINE_POINTER && !REDUCED) {
-    let tx = 0, cx = 0, raf = 0;
-    const tick = () => { cx += (tx - cx) * 0.08; name.style.transform = `translate3d(${cx}px,0,0)`; raf = Math.abs(tx - cx) > 0.05 ? requestAnimationFrame(tick) : 0; };
-    panel.addEventListener('pointermove', e => { const r = panel.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * -26; if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-  }
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
   return { fit };
 }

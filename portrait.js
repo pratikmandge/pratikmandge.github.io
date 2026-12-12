@@ -21,15 +21,14 @@
     void main(){
       vec2 q = v;
       q.y += breath*smoothstep(700.,900.,v.y);
-      // head turn: points nearer the viewer (nose) move further
-      vec2 e = (v-vec2(362.,385.))/vec2(270.,360.);
-      float h = (1.-smoothstep(.75,1.3,length(e)))*(1.-smoothstep(640.,800.,v.y));
-      float z = sqrt(max(0.,1.-dot(e,e)));
-      vec2 n = (v-vec2(362.,470.))/vec2(45.,70.);
-      z += .55*exp(-dot(n,n));
-      float ang = -turn.x*.035*h; vec2 r = q-vec2(362.,720.);
-      q = vec2(cos(ang)*r.x-sin(ang)*r.y, sin(ang)*r.x+cos(ang)*r.y)+vec2(362.,720.);
-      q -= turn*vec2(12.+22.*z, 8.+14.*z)*h;
+      // head turn: the outline moves very little and the features inside the face move more,
+      // which reads as a turn without stretching the neck
+      float w = 1.-smoothstep(580.,920.,v.y);          // long, gentle blend into the shoulders
+      vec2 f = (v-vec2(362.,430.))/vec2(175.,255.);
+      float face = 1.-smoothstep(.15,1.,length(f));
+      vec2 n = (v-vec2(362.,465.))/vec2(55.,80.);
+      float nose = exp(-dot(n,n));
+      q -= turn*(vec2(5.,3.)*w + vec2(9.,6.)*face + vec2(4.,2.)*nose);
       // mouth: a smile lifts the corners, talking drops the lower lip
       float mx = (q.x-360.)/72.; float wx = max(0.,1.-mx*mx);
       float dy = (q.y-566.)/22.;
@@ -120,22 +119,27 @@
     net.setAttribute('aria-hidden', 'true');
     box.prepend(net);
     const ctx = net.getContext('2d');
-    const NODES = [[40,90],[20,220],[70,330],[390,60],[440,180],[405,300],[230,8],[120,30],[350,20]];
-    const LINKS = [[0,1],[1,2],[3,4],[4,5],[6,7],[7,0],[6,8],[8,3]];
+    // Nodes on an ellipse around the head (open at the bottom), placed the same way on every visit
+    const NODES = Array.from({ length: 28 }, (_, i) => {
+      const angle = Math.PI * (.86 + 1.28 * ((i * .618034) % 1));
+      const spread = (i * .754877) % 1;
+      return [230 + Math.cos(angle) * (158 + spread * 62), 215 + Math.sin(angle) * (170 + spread * 34), 1.4 + (i % 3) * .7];
+    });
 
     function drawNet(s) {
       const rgb = getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim();
-      const p = NODES.map(([x, y], i) => [x + Math.sin(s + i) * 8 - cx * 14, y + Math.cos(s * .8 + i * 2) * 8 - cy * 10]);
+      const p = NODES.map(([x, y, r], i) => [x + Math.sin(s * .5 + i) * 7 - cx * 4 * r, y + Math.cos(s * .4 + i * 2) * 7 - cy * 3 * r, r]);
       ctx.clearRect(0, 0, net.width, net.height);
-      ctx.strokeStyle = `rgba(${rgb},.3)`;
-      ctx.fillStyle = `rgba(${rgb},.85)`;
-      const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
-      LINKS.forEach(([a, b], i) => {
-        ctx.beginPath(); ctx.moveTo(...p[a]); ctx.lineTo(...p[b]); ctx.stroke();
-        const k = (s * .4 + i * .13) % 1;   // pulse travelling along the line
-        dot(p[a][0] + (p[b][0] - p[a][0]) * k, p[a][1] + (p[b][1] - p[a][1]) * k, 2);
-      });
-      p.forEach(([x, y]) => dot(x, y, 3.5));
+      for (let i = 0; i < p.length; i++) {
+        for (let j = i + 1; j < p.length; j++) {
+          const d = Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]);
+          if (d > 90) continue;
+          ctx.strokeStyle = `rgba(${rgb},${.34 * (1 - d / 90)})`;
+          ctx.beginPath(); ctx.moveTo(p[i][0], p[i][1]); ctx.lineTo(p[j][0], p[j][1]); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = `rgba(${rgb},.75)`;
+      p.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
     }
 
     function draw(t) {
